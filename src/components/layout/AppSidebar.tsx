@@ -11,6 +11,12 @@ import {
   BarChart3,
 } from "lucide-react";
 import { useState } from "react";
+import { cn } from "@/lib/utils";
+
+type AppSidebarProps = {
+  className?: string;
+  onNavigate?: () => void;
+};
 
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/" },
@@ -32,17 +38,23 @@ const navItems = [
   { label: "Summary", icon: FileText, path: "/summary" },
 ];
 
-const AppSidebar = () => {
+const AppSidebar = ({ className, onNavigate }: AppSidebarProps) => {
   const location = useLocation();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
 
   const isActive = (path: string) => location.pathname === path;
+
   const isParentActive = (item: (typeof navItems)[0]) =>
     item.children?.some((c) => location.pathname.startsWith(c.path));
 
   return (
-    <aside className="w-64 min-h-screen flex flex-col bg-sidebar-bg">
-      {/* Logo */}
+    <aside
+      className={cn(
+        "w-64 min-h-screen flex flex-col bg-sidebar-bg",
+        className
+      )}
+    >
+      {/* Logo Section */}
       <div className="p-6 flex flex-col items-center gap-1 border-b border-sidebar-hover">
         <div className="w-12 h-12 rounded-xl bg-sidebar-active flex items-center justify-center">
           <Building2 className="w-7 h-7 text-primary-foreground" />
@@ -50,40 +62,53 @@ const AppSidebar = () => {
         <h1 className="text-lg font-bold text-primary-foreground mt-1">
           Society Bank
         </h1>
-        <p className="text-xs text-sidebar-fg/60">Premium Banking Solutions</p>
+        <p className="text-xs text-sidebar-fg/60">
+          Premium Banking Solutions
+        </p>
       </div>
 
-      {/* Nav */}
+      {/* Navigation */}
       <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = isActive(item.path) || isParentActive(item);
 
           if (item.children) {
-            const isOpen = openMenu === item.label || isParentActive(item);
+            const isOpen =
+              openMenu === item.label || isParentActive(item);
+
             return (
               <div key={item.label}>
                 <button
                   onClick={() =>
                     setOpenMenu(isOpen ? null : item.label)
                   }
-                  className={`sidebar-link w-full justify-between ${active ? "active" : ""}`}
+                  className={`sidebar-link w-full justify-between ${
+                    active ? "active" : ""
+                  }`}
                 >
                   <span className="flex items-center gap-3">
                     <Icon className="w-5 h-5" />
                     {item.label}
                   </span>
+
                   <ChevronDown
-                    className={`w-4 h-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                    className={`w-4 h-4 transition-transform ${
+                      isOpen ? "rotate-180" : ""
+                    }`}
                   />
                 </button>
+
                 {isOpen && (
                   <div className="ml-8 mt-1 space-y-1">
                     {item.children.map((child) => (
                       <Link
                         key={child.path}
                         to={child.path}
-                        className={`sidebar-link text-xs py-2 ${isActive(child.path) ? "active" : ""}`}
+                        onClick={onNavigate}
+                        className={`sidebar-link text-xs py-2 ${
+                          isActive(child.path) ? "active" : ""
+                        }`}
                       >
                         {child.label}
                       </Link>
@@ -98,6 +123,7 @@ const AppSidebar = () => {
             <Link
               key={item.path}
               to={item.path}
+              onClick={onNavigate}
               className={`sidebar-link ${active ? "active" : ""}`}
             >
               <Icon className="w-5 h-5" />
@@ -111,9 +137,13 @@ const AppSidebar = () => {
       <div className="p-4 border-t border-sidebar-hover">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-green-400" />
-          <span className="text-xs text-sidebar-fg/70">System Online</span>
+          <span className="text-xs text-sidebar-fg/70">
+            System Online
+          </span>
         </div>
-        <p className="text-xs text-sidebar-fg/50 mt-1">v2.1 • Last sync: Today</p>
+        <p className="text-xs text-sidebar-fg/50 mt-1">
+          v2.1 • Last sync: Today
+        </p>
       </div>
     </aside>
   );

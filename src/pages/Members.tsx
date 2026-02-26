@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Search, UserPlus, ChevronDown } from "lucide-react";
+
 import { Input } from "@/components/ui/input";
+import { Search, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -24,9 +25,33 @@ const kycClass: Record<string, string> = { Verified: "status-verified", Pending:
 const feeClass: Record<string, string> = { Paid: "status-paid", Due: "status-due" };
 const statusClass: Record<string, string> = { active: "status-active", inactive: "status-failed" };
 
+const feeCollectionData = [
+  { memberId: "MSR-0001", name: "Satyam Ray", dueAmount: 1000, dueDate: "12/31/2025" },
+  { memberId: "MSR-0002", name: "Ananya Singh", dueAmount: 1000, dueDate: "12/31/2025" },
+  { memberId: "MSR-0003", name: "Rohit Sharma", dueAmount: 1000, dueDate: "12/31/2025" },
+  { memberId: "MSR-0004", name: "Priya Nair", dueAmount: 1000, dueDate: "12/31/2025" },
+  { memberId: "MSR-0005", name: "Vikram Patel", dueAmount: 1000, dueDate: "12/31/2025" },
+  { memberId: "MSR-0006", name: "Sneha Verma", dueAmount: 1000, dueDate: "12/31/2025" },
+];
+
+
+const profileMembersData = [
+  { memberId: "MSR-0001", name: "Satyam Ray", status: "active", email: "satyam.ray@example.com", phone: "+919810000001", address: "12 MG Road, Bangalore, Karnataka - 560001", aadhaar: "1234-5678-9012", pan: "ABCDE1234F", kycStatus: "Verified" },
+  { memberId: "MSR-0002", name: "Ananya Singh", status: "active", email: "ananya.singh@example.com", phone: "+919810000002", address: "22 Connaught Place, New Delhi, Delhi - 110001", aadhaar: "2211-3344-5566", pan: "FGHIJ5678K", kycStatus: "Verified" },
+  { memberId: "MSR-0003", name: "Rohit Sharma", status: "active", email: "rohit.sharma@example.com", phone: "+919810000003", address: "54 Linking Road, Mumbai, Maharashtra - 400050", aadhaar: "4433-2211-8899", pan: "KLMNO2468P", kycStatus: "Pending" },
+  { memberId: "MSR-0004", name: "Priya Nair", status: "active", email: "priya.nair@example.com", phone: "+919810000004", address: "7 Anna Salai, Chennai, Tamil Nadu - 600002", aadhaar: "7788-9900-1122", pan: "PQRST1357L", kycStatus: "Verified" },
+  { memberId: "MSR-0005", name: "Vikram Patel", status: "active", email: "vikram.patel@example.com", phone: "+919810000005", address: "18 C.G. Road, Ahmedabad, Gujarat - 380009", aadhaar: "9900-1122-3344", pan: "UVWXY8642M", kycStatus: "Verified" },
+  { memberId: "MSR-0006", name: "Sneha Verma", status: "inactive", email: "sneha.verma@example.com", phone: "+919810000006", address: "41 FC Road, Pune, Maharashtra - 411004", aadhaar: "5566-7788-1100", pan: "ZABCD9753N", kycStatus: "Pending" },
+];
+
 const Members = () => {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [registrationStep, setRegistrationStep] = useState(1);
+ 
+  const [selectedProfileMemberId, setSelectedProfileMemberId] = useState(profileMembersData[0].memberId);
+
+  const selectedProfileMember = profileMembersData.find((member) => member.memberId === selectedProfileMemberId) ?? profileMembersData[0];
 
   const filtered = membersData.filter((m) => {
     const matchSearch = m.name.toLowerCase().includes(search.toLowerCase()) || m.id.toLowerCase().includes(search.toLowerCase()) || m.email.toLowerCase().includes(search.toLowerCase());
@@ -135,18 +160,139 @@ const Members = () => {
         </TabsContent>
 
         <TabsContent value="registration" className="mt-4">
-          <div className="bg-card rounded-xl shadow-sm border border-border p-8 text-center text-muted-foreground">
-            Member Registration form coming soon
+          {/* <div className="bg-card rounded-xl shadow-sm border border-border p-8 text-center text-muted-foreground">
+            Member Registration form coming soon */}
+            <div className="bg-card rounded-xl shadow-sm border border-border p-6 md:p-8 space-y-8">
+            <div className="flex items-center gap-3 text-sm overflow-x-auto pb-2">
+              {["Basic Information", "Address Details", "KYC Documents", "Review & Submit"].map((label, index) => {
+                const stepNumber = index + 1;
+                const isActive = registrationStep === stepNumber;
+                const isCompleted = registrationStep > stepNumber;
+
+                return (
+                  <div key={label} className="flex items-center shrink-0">
+                    <div className={`w-7 h-7 rounded-full text-xs font-semibold flex items-center justify-center ${isActive || isCompleted ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
+                      {stepNumber}
+                    </div>
+                    <span className={`ml-2 ${isActive ? "text-foreground font-medium" : "text-muted-foreground"}`}>{label}</span>
+                    {stepNumber < 4 && <div className="w-12 h-px bg-border mx-3" />}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-5">
+              <div className="space-y-2">
+                <label className="text-sm text-muted-foreground">Full Name *</label>
+                <Input placeholder="Enter full name" />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm text-muted-foreground">Email *</label>
+                <Input type="email" placeholder="Enter email address" />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm text-muted-foreground">Mobile *</label>
+                <Input placeholder="Enter mobile number" />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm text-muted-foreground">Date of Birth</label>
+                <Input type="date" />
+              </div>
+            </div>
+
+            <div className="flex justify-end">
+              <Button onClick={() => setRegistrationStep((current) => Math.min(current + 1, 4))}>NEXT</Button>
+            </div>
           </div>
         </TabsContent>
         <TabsContent value="fee" className="mt-4">
-          <div className="bg-card rounded-xl shadow-sm border border-border p-8 text-center text-muted-foreground">
-            Fee Collection module coming soon
+          {/* <div className="bg-card rounded-xl shadow-sm border border-border p-8 text-center text-muted-foreground">
+            Fee Collection module coming soon */}
+            <div className="bg-card rounded-xl shadow-sm border border-border p-6 md:p-8">
+            <h3 className="text-2xl font-semibold text-foreground mb-6">
+              Pending Fee Collection ({feeCollectionData.length} members)
+            </h3>
+
+            <div className="divide-y divide-border">
+              {feeCollectionData.map((member) => (
+                <div
+                  key={member.memberId}
+                  className="py-5 grid md:grid-cols-[1.4fr_1fr_auto_auto] gap-4 md:gap-6 items-center"
+                >
+                  <div>
+                    <p className="text-2xl font-semibold text-foreground">{member.name}</p>
+                    <p className="text-muted-foreground">{member.memberId}</p>
+                  </div>
+
+                  <div>
+                    <p className="text-lg text-foreground">Due Amount: ₹{member.dueAmount}</p>
+                    <p className="text-muted-foreground">Due: {member.dueDate}</p>
+                  </div>
+
+                  <span className="inline-flex items-center justify-center rounded-full bg-rose-100 text-rose-700 px-4 py-1.5 text-sm font-semibold w-fit">
+                    Payment Due
+                  </span>
+
+                  <Button size="sm" className="w-fit">COLLECT FEE</Button>
+                </div>
+              ))}
+            </div>
           </div>
         </TabsContent>
         <TabsContent value="profile" className="mt-4">
-          <div className="bg-card rounded-xl shadow-sm border border-border p-8 text-center text-muted-foreground">
-            Profile Management coming soon
+          {/* <div className="bg-card rounded-xl shadow-sm border border-border p-8 text-center text-muted-foreground">
+            Profile Management coming soon */}
+            <div className="bg-card rounded-xl shadow-sm border border-border p-6 md:p-8 grid lg:grid-cols-[320px_1fr] gap-6">
+            <div>
+              <h3 className="text-2xl font-semibold text-foreground mb-4">Select Member</h3>
+              <div className="space-y-3 max-h-[520px] overflow-y-auto pr-1">
+                {profileMembersData.map((member) => {
+                  const isSelected = selectedProfileMember.memberId === member.memberId;
+
+                  return (
+                    <button
+                      key={member.memberId}
+                      type="button"
+                      onClick={() => setSelectedProfileMemberId(member.memberId)}
+                      className={`w-full text-left rounded-lg border p-4 transition-colors ${isSelected ? "bg-primary/10 border-primary/30" : "bg-card border-border hover:bg-muted/40"}`}
+                    >
+                      <p className="text-xl font-semibold text-foreground">{member.name}</p>
+                      <p className="text-sm text-muted-foreground">{member.memberId} • {member.status}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="border border-border rounded-lg p-6">
+              <h3 className="text-3xl font-semibold text-foreground mb-6">Manage {selectedProfileMember.name}</h3>
+
+              <div className="space-y-6 text-foreground">
+                <div>
+                  <p className="text-2xl mb-2">Contact Information</p>
+                  <p className="text-xl"><span className="font-semibold">Email:</span> {selectedProfileMember.email}</p>
+                  <p className="text-xl"><span className="font-semibold">Mobile:</span> {selectedProfileMember.phone}</p>
+                </div>
+
+                <div>
+                  <p className="text-2xl mb-2">Address</p>
+                  <p className="text-xl text-muted-foreground">{selectedProfileMember.address}</p>
+                </div>
+
+                <div>
+                  <p className="text-2xl mb-2">KYC Information</p>
+                  <p className="text-xl"><span className="font-semibold">Aadhar:</span> {selectedProfileMember.aadhaar}</p>
+                  <p className="text-xl"><span className="font-semibold">PAN:</span> {selectedProfileMember.pan}</p>
+                </div>
+
+                <span className={`inline-flex items-center px-4 py-1.5 rounded-full text-sm font-semibold ${selectedProfileMember.kycStatus === "Verified" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"}`}>
+                  KYC {selectedProfileMember.kycStatus}
+                </span>
+              </div>
+            </div>
           </div>
         </TabsContent>
       </Tabs>
